@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { LoginCredentials } from '@/features/auth/types/auth.types';
+import { authStorage } from '@/lib/storage';
 import { getApiErrorMessage } from '@/shared/types/api.types';
 
 interface LoginFormErrors {
@@ -9,15 +10,20 @@ interface LoginFormErrors {
   veterinariaId?: string;
 }
 
+export interface SubmitLoginInput {
+  correo: string;
+  clave: string;
+  veterinariaIdInput?: string;
+  rememberSession?: boolean;
+}
+
 export interface UseLoginResult {
+  initialEmail: string;
+  initialRememberSession: boolean;
   isLoading: boolean;
   error: string | null;
   fieldErrors: LoginFormErrors;
-  submitLogin: (input: {
-    correo: string;
-    clave: string;
-    veterinariaIdInput: string;
-  }) => Promise<boolean>;
+  submitLogin: (input: SubmitLoginInput) => Promise<boolean>;
   clearError: () => void;
 }
 
@@ -25,6 +31,12 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function useLogin(): UseLoginResult {
   const { login, clearSessionNotice } = useAuth();
+  const [initialEmail] = useState<string>(
+    () => authStorage.getRememberedEmail() ?? ''
+  );
+  const [initialRememberSession] = useState<boolean>(
+    () => authStorage.getRememberedEmail() !== null
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<LoginFormErrors>({});
@@ -38,12 +50,9 @@ export function useLogin(): UseLoginResult {
     async ({
       correo,
       clave,
-      veterinariaIdInput,
-    }: {
-      correo: string;
-      clave: string;
-      veterinariaIdInput: string;
-    }): Promise<boolean> => {
+      veterinariaIdInput = '',
+      rememberSession = false,
+    }: SubmitLoginInput): Promise<boolean> => {
       const nextErrors: LoginFormErrors = {};
       const trimmedCorreo = correo.trim();
       const trimmedVetId = veterinariaIdInput.trim();
@@ -87,6 +96,13 @@ export function useLogin(): UseLoginResult {
             : {}),
         };
         await login(credentials);
+
+        if (rememberSession) {
+          authStorage.setRememberedEmail(trimmedCorreo);
+        } else {
+          authStorage.clearRememberedEmail();
+        }
+
         return true;
       } catch (err: unknown) {
         setError(
@@ -104,6 +120,8 @@ export function useLogin(): UseLoginResult {
   );
 
   return {
+    initialEmail,
+    initialRememberSession,
     isLoading,
     error,
     fieldErrors,

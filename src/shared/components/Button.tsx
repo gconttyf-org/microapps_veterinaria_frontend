@@ -13,13 +13,13 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    'bg-brand-primary text-white hover:bg-brand-dark focus-visible:ring-brand-primary',
+    'bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline-light-primary',
   secondary:
-    'bg-slate-100 text-slate-800 hover:bg-slate-200 focus-visible:ring-slate-400',
+    'bg-light-secondary-container text-light-on-secondary-container hover:bg-light-surface-variant focus-visible:outline-light-secondary',
   ghost:
-    'bg-transparent text-slate-700 hover:bg-slate-100 focus-visible:ring-slate-400',
+    'bg-transparent text-light-on-surface hover:bg-light-surface-container-low focus-visible:outline-light-primary',
   danger:
-    'bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500',
+    'bg-light-error text-light-on-error hover:opacity-90 focus-visible:outline-light-error',
 };
 
 export function Button({
@@ -38,8 +38,9 @@ export function Button({
       disabled={disabled || isLoading}
       aria-busy={isLoading}
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
+        'inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm min-h-[44px] rounded-md font-label text-label-lg',
+        'cursor-pointer transition-colors duration-state-change ease-state-change',
+        'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
         'disabled:cursor-not-allowed disabled:opacity-60',
         variantStyles[variant],
         className

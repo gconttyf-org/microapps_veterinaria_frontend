@@ -10,13 +10,13 @@ export function ProtectedRoute() {
     return (
       <main
         aria-busy="true"
-        className="flex min-h-screen flex-col items-center justify-center gap-3 bg-slate-50 px-4 text-slate-600"
+        className="flex min-h-screen flex-col items-center justify-center gap-3 bg-light-surface px-4 text-light-on-surface-variant"
       >
         <Loader2
-          className="h-8 w-8 animate-spin text-brand-primary"
+          className="h-8 w-8 animate-spin text-light-primary"
           aria-hidden="true"
         />
-        <p className="text-sm font-medium">Verificando sesión...</p>
+        <p className="font-label text-label-md">Verificando sesión...</p>
       </main>
     );
   }

@@ -87,6 +87,7 @@ function extractUser(
   }
 
   let id: string | number | undefined;
+  let nombre: string | undefined;
   let correo = fallbackCredentials.correo;
   let rol: string | undefined;
   let veterinariaId = fallbackCredentials.veterinariaId;
@@ -96,6 +97,19 @@ function extractUser(
       const rawId = candidate.id ?? candidate.usuarioId;
       if (typeof rawId === 'string' || typeof rawId === 'number') {
         id = rawId;
+      }
+    }
+
+    if (nombre === undefined) {
+      const foundNombre = getNonEmptyString(candidate, [
+        'nombreCompleto',
+        'nombre_completo',
+        'nombre',
+        'name',
+        'fullName',
+      ]);
+      if (foundNombre) {
+        nombre = foundNombre;
       }
     }
 
@@ -121,6 +135,7 @@ function extractUser(
 
   return {
     id,
+    nombre,
     correo,
     rol,
     veterinariaId,

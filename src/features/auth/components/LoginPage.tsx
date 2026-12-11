@@ -1,6 +1,8 @@
+import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ShieldCheck, Stethoscope } from 'lucide-react';
 import { LoginForm } from '@/features/auth/components/LoginForm';
+import { LoginShowcase } from '@/features/auth/components/LoginShowcase';
+import { BrandLogo } from '@/shared/components/BrandLogo';
 
 interface LocationState {
   from?: {
@@ -26,41 +28,51 @@ export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
+  useEffect(() => {
+    document.title = 'Iniciar sesión — Huella Clínica Veterinaria';
+  }, []);
+
   const handleLoginSuccess = () => {
     const target = getRedirectTarget(location.state);
     navigate(target, { replace: true });
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-teal-50/40 to-slate-100 px-4 py-10">
-      <section
-        aria-labelledby="login-heading"
-        className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm"
-      >
-        <header className="mb-7 space-y-3 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-brand-light text-brand-primary">
-            <Stethoscope className="h-6 w-6" aria-hidden="true" />
-          </div>
-          <div className="space-y-1">
-            <h1
-              id="login-heading"
-              className="text-2xl font-bold tracking-tight text-slate-900"
-            >
-              Portal Veterinaria
-            </h1>
-            <p className="text-sm text-slate-500">
-              Inicia sesión con tu cuenta de clínica para acceder al sistema.
-            </p>
-          </div>
+    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12">
+      <main className="lg:col-span-6 bg-light-surface-container-lowest flex flex-col justify-between px-page-margin-mobile sm:px-gutter-xl py-gutter-xl">
+        <header>
+          <BrandLogo />
         </header>
 
-        <LoginForm onSuccess={handleLoginSuccess} />
+        <section
+          aria-labelledby="login-heading"
+          className="w-full max-w-md mx-auto py-gutter-xl flex flex-col gap-gutter-lg"
+        >
+          <div className="flex flex-col gap-gutter-xs">
+            <h1
+              id="login-heading"
+              className="font-headline text-display-md-mobile sm:text-display-md text-light-on-surface text-balance"
+            >
+              Iniciar sesión
+            </h1>
+            <p className="font-body text-body-lg text-light-on-surface-variant text-pretty">
+              Ingresa tus credenciales para gestionar clientes, mascotas, citas y
+              campañas.
+            </p>
+          </div>
 
-        <footer className="mt-6 flex items-center justify-center gap-1.5 border-t border-slate-100 pt-5 text-xs text-slate-500">
-          <ShieldCheck className="h-4 w-4 text-brand-primary" aria-hidden="true" />
-          <span>Acceso protegido con autenticación por token Bearer</span>
+          <LoginForm onSuccess={handleLoginSuccess} />
+        </section>
+
+        <footer className="flex items-center justify-between gap-gutter-md text-light-on-surface-variant">
+          <span className="text-body-sm">
+            Acceso exclusivo para personal clínico
+          </span>
+          <span className="font-mono text-mono-md tabular-nums">v1.0</span>
         </footer>
-      </section>
-    </main>
+      </main>
+
+      <LoginShowcase />
+    </div>
   );
 }

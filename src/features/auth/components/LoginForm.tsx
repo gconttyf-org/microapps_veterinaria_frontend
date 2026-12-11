@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from 'react';
-import { Eye, EyeOff, LogIn } from 'lucide-react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useLogin } from '@/features/auth/hooks/useLogin';
 import { Alert } from '@/shared/components/Alert';
@@ -12,23 +11,41 @@ interface LoginFormProps {
 
 export function LoginForm({ onSuccess }: LoginFormProps) {
   const { sessionNotice } = useAuth();
-  const { isLoading, error, fieldErrors, submitLogin, clearError } = useLogin();
+  const {
+    initialEmail,
+    initialRememberSession,
+    isLoading,
+    error,
+    fieldErrors,
+    submitLogin,
+    clearError,
+  } = useLogin();
 
-  const [correo, setCorreo] = useState('');
+  const [correo, setCorreo] = useState(initialEmail);
   const [clave, setClave] = useState('');
-  const [veterinariaIdInput, setVeterinariaIdInput] = useState('');
+  const [rememberSession, setRememberSession] = useState(initialRememberSession);
   const [showPassword, setShowPassword] = useState(false);
+  const [showRecoveryHelp, setShowRecoveryHelp] = useState(false);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const ok = await submitLogin({ correo, clave, veterinariaIdInput });
+    setShowRecoveryHelp(false);
+    const ok = await submitLogin({
+      correo,
+      clave,
+      rememberSession,
+    });
     if (ok) {
       onSuccess();
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className="flex flex-col gap-gutter-md"
+    >
       {error ? (
         <Alert variant="error" title="No se pudo iniciar sesión">
           {error}
@@ -37,15 +54,21 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
         <Alert variant="info" title="Sesión requerida">
           {sessionNotice}
         </Alert>
+      ) : showRecoveryHelp ? (
+        <Alert variant="info" title="Recuperación de acceso">
+          Solicita el restablecimiento de tu contraseña al administrador de tu
+          clínica veterinaria.
+        </Alert>
       ) : null}
 
       <Input
-        id="login-correo"
-        name="correo"
+        id="login-email"
+        name="email"
         type="email"
-        label="Correo electrónico"
-        placeholder="dra.lopez@sanroque.vet"
+        inputMode="email"
         autoComplete="email"
+        label="Correo electrónico"
+        placeholder="dra.sofia@huellavet.com"
         required
         value={correo}
         onChange={(event) => {
@@ -54,85 +77,98 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
         }}
         error={fieldErrors.correo}
         disabled={isLoading}
+        leftIcon={
+          <span className="material-symbols-outlined text-[20px]">mail</span>
+        }
       />
 
-      <div className="space-y-1.5">
-        <label
-          htmlFor="login-clave"
-          className="block text-sm font-medium text-slate-700"
-        >
-          Contraseña
-        </label>
-        <div className="relative">
-          <input
-            id="login-clave"
-            name="clave"
-            type={showPassword ? 'text' : 'password'}
-            placeholder="Ingresa tu contraseña"
-            autoComplete="current-password"
-            required
-            value={clave}
-            onChange={(event) => {
-              setClave(event.target.value);
-              clearError();
-            }}
-            disabled={isLoading}
-            aria-invalid={Boolean(fieldErrors.clave)}
-            aria-describedby={fieldErrors.clave ? 'login-clave-error' : undefined}
-            className="block w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-3.5 pr-11 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-brand-primary focus:outline-none focus:ring-2 focus:ring-brand-light disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 aria-[invalid=true]:border-red-400 aria-[invalid=true]:focus:border-red-500 aria-[invalid=true]:focus:ring-red-200"
-          />
+      <Input
+        id="login-password"
+        name="password"
+        type={showPassword ? 'text' : 'password'}
+        autoComplete="current-password"
+        label="Contraseña"
+        placeholder="••••••••"
+        required
+        value={clave}
+        onChange={(event) => {
+          setClave(event.target.value);
+          clearError();
+        }}
+        error={fieldErrors.clave}
+        disabled={isLoading}
+        leftIcon={
+          <span className="material-symbols-outlined text-[20px]">lock</span>
+        }
+        rightSlot={
           <button
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
             disabled={isLoading}
-            aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-            className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 hover:text-slate-700 focus-visible:outline-none focus-visible:text-brand-primary"
+            aria-label={
+              showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'
+            }
+            aria-pressed={showPassword}
+            className="p-1 text-light-on-surface-variant hover:text-light-on-surface cursor-pointer transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-sm disabled:cursor-not-allowed"
           >
-            {showPassword ? (
-              <EyeOff className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <Eye className="h-4 w-4" aria-hidden="true" />
-            )}
+            <span
+              className="material-symbols-outlined text-[20px]"
+              aria-hidden="true"
+            >
+              {showPassword ? 'visibility_off' : 'visibility'}
+            </span>
           </button>
-        </div>
-        {fieldErrors.clave ? (
-          <p
-            id="login-clave-error"
-            role="alert"
-            className="text-xs font-medium text-red-600"
-          >
-            {fieldErrors.clave}
-          </p>
-        ) : null}
-      </div>
-
-      <Input
-        id="login-veterinaria-id"
-        name="veterinariaId"
-        type="number"
-        inputMode="numeric"
-        min={1}
-        label="ID de veterinaria (opcional)"
-        placeholder="Ej. 1"
-        hint="Solo necesario si tu correo pertenece a más de una veterinaria."
-        value={veterinariaIdInput}
-        onChange={(event) => {
-          setVeterinariaIdInput(event.target.value);
-          clearError();
-        }}
-        error={fieldErrors.veterinariaId}
-        disabled={isLoading}
+        }
       />
 
-      <Button
-        type="submit"
-        isLoading={isLoading}
-        loadingText="Verificando credenciales..."
-        className="w-full"
-      >
-        <LogIn className="h-4 w-4" aria-hidden="true" />
-        <span>Iniciar sesión</span>
-      </Button>
+      <div className="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+        <label
+          htmlFor="login-remember"
+          className="inline-flex items-center gap-gutter-sm cursor-pointer select-none"
+        >
+          <input
+            id="login-remember"
+            name="rememberSession"
+            type="checkbox"
+            checked={rememberSession}
+            onChange={(event) => setRememberSession(event.target.checked)}
+            disabled={isLoading}
+            className="h-4 w-4 rounded-sm border-light-outline-variant accent-light-primary text-light-primary focus:ring-light-primary"
+          />
+          <span className="text-body-sm text-light-on-surface-variant">
+            Recordar sesión
+          </span>
+        </label>
+
+        <button
+          type="button"
+          onClick={() => {
+            clearError();
+            setShowRecoveryHelp((prev) => !prev);
+          }}
+          className="font-label text-label-md text-light-primary hover:underline cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary rounded-sm"
+        >
+          ¿Olvidaste tu contraseña?
+        </button>
+      </div>
+
+      <div className="pt-gutter-sm">
+        <Button
+          type="submit"
+          variant="primary"
+          isLoading={isLoading}
+          loadingText="Verificando credenciales..."
+          className="w-full"
+        >
+          <span>Iniciar sesión</span>
+          <span
+            className="material-symbols-outlined text-[20px]"
+            aria-hidden="true"
+          >
+            arrow_forward
+          </span>
+        </Button>
+      </div>
     </form>
   );
 }

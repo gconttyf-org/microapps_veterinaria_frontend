@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes } from 'react';
+import type { InputHTMLAttributes, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -6,6 +6,9 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
   error?: string;
   hint?: string;
+  leftIcon?: ReactNode;
+  rightSlot?: ReactNode;
+  containerClassName?: string;
 }
 
 export function Input({
@@ -13,7 +16,10 @@ export function Input({
   label,
   error,
   hint,
+  leftIcon,
+  rightSlot,
   className,
+  containerClassName,
   ...props
 }: InputProps) {
   const errorId = error ? `${id}-error` : undefined;
@@ -21,34 +27,59 @@ export function Input({
   const describedBy = errorId ?? hintId;
 
   return (
-    <div className="space-y-1.5">
+    <div className={cn('flex flex-col gap-gutter-xs', containerClassName)}>
       <label
         htmlFor={id}
-        className="block text-sm font-medium text-slate-700"
+        className="font-label text-label-md text-light-on-surface"
       >
         {label}
       </label>
-      <input
-        id={id}
-        aria-invalid={Boolean(error)}
-        aria-describedby={describedBy}
-        className={cn(
-          'block w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400',
-          'transition-colors focus:outline-none focus:ring-2 focus:ring-offset-0',
-          error
-            ? 'border-red-400 focus:border-red-500 focus:ring-red-200'
-            : 'border-slate-300 focus:border-brand-primary focus:ring-brand-light',
-          'disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500',
-          className
-        )}
-        {...props}
-      />
+
+      <div className="relative flex items-center">
+        {leftIcon ? (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute left-gutter-md flex items-center text-light-on-surface-variant"
+          >
+            {leftIcon}
+          </span>
+        ) : null}
+
+        <input
+          id={id}
+          aria-invalid={Boolean(error)}
+          aria-describedby={describedBy}
+          className={cn(
+            'w-full min-h-[44px] py-gutter-sm rounded-md bg-light-surface-container-lowest border text-body-md text-light-on-surface placeholder:text-light-on-surface-variant',
+            'focus:outline-none focus:ring-2 transition-colors duration-state-change ease-state-change',
+            leftIcon ? 'pl-11' : 'pl-gutter-md',
+            rightSlot ? 'pr-11' : 'pr-gutter-md',
+            error
+              ? 'border-light-error focus:border-light-error focus:ring-light-error/20'
+              : 'border-light-outline-variant focus:border-light-primary focus:ring-light-primary/20',
+            'disabled:cursor-not-allowed disabled:bg-light-surface-container-low disabled:text-light-on-surface-variant',
+            className
+          )}
+          {...props}
+        />
+
+        {rightSlot ? (
+          <div className="absolute right-gutter-sm flex items-center">
+            {rightSlot}
+          </div>
+        ) : null}
+      </div>
+
       {error ? (
-        <p id={errorId} role="alert" className="text-xs font-medium text-red-600">
+        <p
+          id={errorId}
+          role="alert"
+          className="font-label text-label-md text-light-error"
+        >
           {error}
         </p>
       ) : hint ? (
-        <p id={hintId} className="text-xs text-slate-500">
+        <p id={hintId} className="text-body-sm text-light-on-surface-variant">
           {hint}
         </p>
       ) : null}

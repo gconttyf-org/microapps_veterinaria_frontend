@@ -1,5 +1,6 @@
 export interface StoredAuthUser {
   id?: string | number;
+  nombre?: string;
   correo: string;
   rol?: string;
   veterinariaId?: number;
@@ -7,6 +8,7 @@ export interface StoredAuthUser {
 
 const TOKEN_KEY = 'app_access_token';
 const USER_KEY = 'app_auth_user';
+const REMEMBERED_EMAIL_KEY = 'app_remembered_email';
 
 function isStoredAuthUser(value: unknown): value is StoredAuthUser {
   if (typeof value !== 'object' || value === null) {
@@ -23,6 +25,10 @@ function isStoredAuthUser(value: unknown): value is StoredAuthUser {
     typeof candidate.id !== 'string' &&
     typeof candidate.id !== 'number'
   ) {
+    return false;
+  }
+
+  if (candidate.nombre !== undefined && typeof candidate.nombre !== 'string') {
     return false;
   }
 
@@ -85,6 +91,28 @@ export const authStorage = {
   clearUser: (): void => {
     try {
       localStorage.removeItem(USER_KEY);
+    } catch {
+      // Storage unavailable
+    }
+  },
+  getRememberedEmail: (): string | null => {
+    try {
+      const email = localStorage.getItem(REMEMBERED_EMAIL_KEY);
+      return email && email.trim().length > 0 ? email.trim() : null;
+    } catch {
+      return null;
+    }
+  },
+  setRememberedEmail: (email: string): void => {
+    try {
+      localStorage.setItem(REMEMBERED_EMAIL_KEY, email.trim());
+    } catch {
+      // Storage unavailable
+    }
+  },
+  clearRememberedEmail: (): void => {
+    try {
+      localStorage.removeItem(REMEMBERED_EMAIL_KEY);
     } catch {
       // Storage unavailable
     }
