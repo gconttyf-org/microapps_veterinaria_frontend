@@ -38,3 +38,9 @@ ENV DEVCONTAINER=true
 #     port: 5173,
 #   },
 # });
+
+# React Router
+# npm install react-router axios
+
+# Tailwind CSS v4 (integración oficial con Vite)
+# npm install tailwindcss @tailwindcss/vite

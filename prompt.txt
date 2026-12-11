@@ -1,0 +1,96 @@
+01a1d863-ab38-7e62-86d2-306feacbf389
+
+
+  
+docker run -d --name mongodb_2026 -p 27017:27017 -e MONGO_INITDB_ROOT_USERNAME=admin -e MONGO_INITDB_ROOT_PASSWORD=sistemas -v mongodb_data:/data/db mongo:latest
+
+mongosh -u admin -p sistemas --authenticationDatabase admin
+
+
+S1st3m@s
+
+admin@mail.com
+root@minerva.edu.pe
+
+usar @[.agents/agents/subagente1.md]
+
+en el microservicio api-gateway se necesita lo siguiente: \
+- Apuntar las peticiones que recibe hacia el microservicio personas que se consideren necesarias. \
+usar @[.agents/agents/subagente1.md]
+
+en el microservicio personas se necesita lo siguiente: \
+crear el controlador: \
+- Metodo GET para listar las personas que se tienen registrados. \
+- Metodo GET para mostrar una persona por su id. \
+- Metodo POST para registrar una persona. \
+- Todos los métodos del controlador que se vayan a crear deben tener como parámetro @RequestHeader("sub") String sub, @RequestHeader("email") String email, donde sub es el id del usuario que está realizando el registro. \
+- todos estos métodos deben retornar el DTO de la persona. \
+crear en el paquete DTO las clases necesarias. \
+crear en el paquete service las clases necesarias. si existe campos por defecto o que sean null en las entidades o tablas no deben ser requeridos para el registro. \
+crear en el paquete repositories las clases o interfaces necesarias. \
+al final presentarme los curls para hacer las pruebas externas. \
+usar @[.agents/agents/subagente1.md]
+
+
+en el microservicio autorizacion se necesita lo siguiente: \
+en el controlador UsuarioController: \
+- en el método "registrarUsuario" se va realizar el registro de un nuevo usuario, una vez recibido los datos primero debe realizar el registro en supabase. \
+- para que se haga el registro en supabase se tiene los siguientes datos: apikey=sb_publishable_mPkRNTrSdusTNgBWgWwtbA_M_iltw3I que va en el header. \
+- en el body iría { "email": "admincole1@mail.com", "password": "123456789"}, el valor de email se obtendría de UsuarioRequestDTO.email y UsuarioRequestDTO.passwordHash instanciado en dto. \
+- el url en supabase es POST https://zwelducsrzomzdbbzzoh.supabase.co/auth/v1/signup \
+- después de la linea validarEmailCabecera(email); se debe invocar el registro en supabase y el sub obtenido en la respuesta del registro sería el Id para la tabla usuario \
+- en "Usuario nuevoUsuario = dto.toEntity(usuarioRegistroId);" también se debe agregar el id obtenido en la respuesta del registro en supabase. \
+al final presentarme los curls para hacer las pruebas externas. \
+usar @[.agents/agents/subagente1.md]
+
+
+leer el archivo excel con el nombre "202201_visa_enero.xlsx", en la hoja "ventas" el nombre de las columnas sería los campos de la nueva tabla que debes crear con el nombre de la hoja.
+leer el archivo excel con el nombre "ventas.xlsx", en la única hoja que tiene, se encuentra los datos que deben ser importados en la tabla ventas. usar el mcp-sqlserver
+realiza un backup de la base de datos ventas dentro del proyecto. usar el mcp-sqlserver
+
+
+
+
+
+
+
+curl -X POST "https://graph.facebook.com/v25.0/1158877976731299/subscribed_apps" -H "Authorization: Bearer EAAYnDvoZBpMEBTH1DwZBZCaAm8B7q3ZCfyuS84ge4ybq9H3o2gVmdtsr3rrpIbLauoaV6bLAzF3mMRcT3CkBrBorE7GAvA9ECJzXF5TgJXXGCnbC4N0u7gHs9nnK3413ZAuaimxnah1FqZBr2QHZC4HZCXNnAJySFzkQnvnZBUPLoKLVEhFfQErHNZBZBAFHvx8SyxCzzyPOL9H4mYeFHUhBNemomtUDIuz9CnaSDZBq3ZBryG3VWGO8D4W6m31A12pFCXLjTNhaqUULntYsGG52ATYjVyQZDZD"
+
+25FEwGckACdn9ROY
+
+ debes considerar todo lo necesario de las buenas y mejores practicas \
+  @[.agent/skills/nestjs-nodejs-best-practices]
+
+voy a usar mcp_supabase o la base supabase para el microapps de veterinaria, para ello supabase va servir para: \
+- autenticación del usuario y será por correo y clave \
+- tablas necesarias para almacenar los clientes que tendrán como mínimo: id, nombre, telefono móvil, correo, fecha de registro \
+- tabla de mascotas como mínimo: id, cliente_id (de la tabla clientes), nombre de la mascota, especie, raza, fecha nacimiento \
+- tabla de citas de las mascotas como mínimo: id, mascota_id, fecha, hora, estado \
+- tabla de vacunas como mínimo: id, mascota_id tipo, fecha de aplicacion, proxima fecha \
+las demás tablas se crearán a criterio del contexto del sistema, el sistema tendrá el fin de realizar la reserva de citas de las mascotas para que puedan asistir al veterinario \
+ya sea para una vacuna, revisión preventiva u otro tipo o motivo para realizar una cita. Las citas podrán elegirse de los horarios disponibles o libres que ya no están ocupados para citas. \
+también se realizará una campaña de promociones, ofertas, baños que serán necesarios para impulsar el negocio. \
+Puedes agregar tablas que creas conveniente para este fin.
+
+
+crear el apirest de actualizacion, bloqueo de usuario (en vez de delete) de usuario de veterinario donde puede actualizar todos los campos necesarios \
+debes considerar todo lo necesario de las buenas y mejores practicas \
+retorna el curls de los endpoints creados para realizar las pruebas \
+@[.agent/skills/nestjs-nodejs-best-practices]
+
+
+revisar que todos los apirest (a exception de la ruta o modulo auth) se deben enviar autorizacion: beaber o mejor dicho el jwt del login para que recién puedan atender las peticiones \
+si no recibe el token deberá rechazar las peticiones \
+debes considerar todo lo necesario de las buenas y mejores practicas \
+retorna el curls de los endpoints creados para realizar las pruebas \
+@[.agent/skills/nestjs-nodejs-best-practices]
+
+
+//////////////////////////////////////////////////////
+
+
+ el proyecto apuntará al backend en la siguiente ruta "https://microapps-veterinaria.onrender.com" y el swagger que vamos a consumir es
+  "https://microapps-veterinaria.onrender.com/api/docs".
+  el proyecto deberá realizar login en "https://microapps-veterinaria.onrender.com/api/auth/login" y si está correcto devolverá un token que se usará para navegar en las demás paginas.
+  en caso que el token no exista o sea incorrecto no podrá pasar del login. POsterior se indicará las páginas y que debe hacer cada caso.
+  utiliza @[.agents/skills/react-vite-ts-tailwind4-auth/SKILL.md]
