@@ -6,6 +6,7 @@ import { SidebarUserFooter } from '@/shared/components/layout/SidebarUserFooter'
 
 export interface AppSidebarProps {
   user: AuthUser | null;
+  clinicName?: string;
   onLogout: () => void;
   isMobileOpen: boolean;
   onCloseMobile: () => void;
@@ -13,6 +14,7 @@ export interface AppSidebarProps {
 
 export function AppSidebar({
   user,
+  clinicName,
   onLogout,
   isMobileOpen,
   onCloseMobile,
@@ -26,7 +28,7 @@ export function AppSidebar({
             to="/"
             className="rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary"
           >
-            <BrandLogo />
+            <BrandLogo subtitle={clinicName} />
           </Link>
           <SidebarNav />
         </div>
@@ -55,9 +57,9 @@ export function AppSidebar({
                 <Link
                   to="/"
                   onClick={onCloseMobile}
-                  className="rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary"
+                  className="rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary min-w-0"
                 >
-                  <BrandLogo />
+                  <BrandLogo subtitle={clinicName} />
                 </Link>
                 <button
                   type="button"

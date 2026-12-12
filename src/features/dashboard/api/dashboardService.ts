@@ -5,6 +5,7 @@ import type {
   DashboardSummaryData,
 } from '@/features/dashboard/types/dashboard.types';
 import type { BadgeVariant } from '@/shared/components/Badge';
+import { extractApiList } from '@/shared/utils/apiPayload';
 
 interface ParsedClient {
   id: number;
@@ -23,21 +24,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
-function extractList(payload: unknown): unknown[] {
-  if (Array.isArray(payload)) {
-    return payload;
-  }
-  if (!isRecord(payload)) {
-    return [];
-  }
-  for (const key of ['data', 'items', 'results', 'rows'] as const) {
-    const candidate = payload[key];
-    if (Array.isArray(candidate)) {
-      return candidate;
-    }
-  }
-  return [];
-}
+const extractList = extractApiList;
 
 function readString(
   record: Record<string, unknown>,

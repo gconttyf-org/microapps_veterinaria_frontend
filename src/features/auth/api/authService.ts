@@ -1,8 +1,10 @@
 import { api } from '@/lib/axios';
+import { extractClaimsFromJwt } from '@/lib/jwt';
 import type {
   AuthSession,
   AuthUser,
   LoginCredentials,
+  UserSessionContext,
 } from '@/features/auth/types/auth.types';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -22,14 +24,20 @@ function getNonEmptyString(
   return null;
 }
 
-function getFiniteNumber(
+function getPositiveInteger(
   record: Record<string, unknown>,
   keys: readonly string[]
 ): number | undefined {
   for (const key of keys) {
     const value = record[key];
-    if (typeof value === 'number' && Number.isFinite(value)) {
+    if (typeof value === 'number' && Number.isInteger(value) && value > 0) {
       return value;
+    }
+    if (typeof value === 'string' && value.trim().length > 0) {
+      const parsed = Number(value.trim());
+      if (Number.isInteger(parsed) && parsed > 0) {
+        return parsed;
+      }
     }
   }
   return undefined;
@@ -64,15 +72,17 @@ function extractToken(payload: unknown): string | null {
   return null;
 }
 
-function extractUser(
+function extractUserAndSession(
   payload: unknown,
-  fallbackCredentials: LoginCredentials
-): AuthUser {
+  token: string,
+  fallbackCorreo: string
+): { user: AuthUser; session: UserSessionContext } {
+  const jwtClaims = extractClaimsFromJwt(token);
   const candidates: Record<string, unknown>[] = [];
 
   if (isRecord(payload)) {
     candidates.push(payload);
-    for (const key of ['usuario', 'user', 'data'] as const) {
+    for (const key of ['usuario', 'user', 'data', 'session'] as const) {
       const nested = payload[key];
       if (isRecord(nested)) {
         candidates.push(nested);
@@ -86,15 +96,16 @@ function extractUser(
     }
   }
 
-  let id: string | number | undefined;
-  let nombre: string | undefined;
-  let correo = fallbackCredentials.correo;
-  let rol: string | undefined;
-  let veterinariaId = fallbackCredentials.veterinariaId;
+  let id: string | number | undefined = jwtClaims.id;
+  let nombre: string | undefined = jwtClaims.nombre;
+  let correo = jwtClaims.correo ?? fallbackCorreo;
+  let rol: string | undefined = jwtClaims.rol;
+  let veterinariaId: number | undefined = jwtClaims.veterinariaId;
+  let veterinariaNombre: string | undefined = jwtClaims.veterinariaNombre;
 
   for (const candidate of candidates) {
     if (id === undefined) {
-      const rawId = candidate.id ?? candidate.usuarioId;
+      const rawId = candidate.id ?? candidate.usuarioId ?? candidate.usuario_id;
       if (typeof rawId === 'string' || typeof rawId === 'number') {
         id = rawId;
       }
@@ -126,20 +137,55 @@ function extractUser(
     }
 
     if (veterinariaId === undefined) {
-      veterinariaId = getFiniteNumber(candidate, [
+      veterinariaId = getPositiveInteger(candidate, [
         'veterinariaId',
         'veterinaria_id',
       ]);
+
+      if (veterinariaId === undefined && isRecord(candidate.veterinaria)) {
+        veterinariaId = getPositiveInteger(candidate.veterinaria, [
+          'id',
+          'veterinariaId',
+          'veterinaria_id',
+        ]);
+      }
+    }
+
+    if (veterinariaNombre === undefined) {
+      const foundVetName = getNonEmptyString(candidate, [
+        'veterinariaNombre',
+        'veterinaria_nombre',
+      ]);
+      if (foundVetName) {
+        veterinariaNombre = foundVetName;
+      } else if (isRecord(candidate.veterinaria)) {
+        const nestedVetName = getNonEmptyString(candidate.veterinaria, [
+          'nombre',
+          'name',
+        ]);
+        if (nestedVetName) {
+          veterinariaNombre = nestedVetName;
+        }
+      }
     }
   }
 
-  return {
+  const session: UserSessionContext = {
+    veterinariaId,
+    veterinariaNombre,
+    rol,
+  };
+
+  const user: AuthUser = {
     id,
     nombre,
     correo,
     rol,
     veterinariaId,
+    veterinariaNombre,
   };
+
+  return { user, session };
 }
 
 export const authService = {
@@ -147,9 +193,6 @@ export const authService = {
     const payload: LoginCredentials = {
       correo: credentials.correo.trim(),
       clave: credentials.clave,
-      ...(credentials.veterinariaId !== undefined
-        ? { veterinariaId: credentials.veterinariaId }
-        : {}),
     };
 
     const response = await api.post<unknown>('/api/auth/login', payload);
@@ -161,9 +204,13 @@ export const authService = {
       );
     }
 
-    const user = extractUser(response.data, payload);
+    const { user, session } = extractUserAndSession(
+      response.data,
+      token,
+      payload.correo
+    );
 
-    return { token, user };
+    return { token, user, session };
   },
 
   verifyToken: async (): Promise<void> => {

@@ -50,4 +50,10 @@ export const APP_NAV_ITEMS: readonly NavItem[] = [
     to: '/mensajes',
     icon: 'chat',
   },
+  {
+    id: 'usuarios',
+    label: 'Usuarios',
+    to: '/usuarios',
+    icon: 'manage_accounts',
+  },
 ];

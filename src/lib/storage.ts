@@ -1,44 +1,88 @@
+export interface StoredSessionContext {
+  veterinariaId?: number;
+  veterinariaNombre?: string;
+  rol?: string;
+}
+
 export interface StoredAuthUser {
   id?: string | number;
   nombre?: string;
   correo: string;
   rol?: string;
   veterinariaId?: number;
+  veterinariaNombre?: string;
 }
 
 const TOKEN_KEY = 'app_access_token';
 const USER_KEY = 'app_auth_user';
+const SESSION_CONTEXT_KEY = 'app_auth_session';
 const REMEMBERED_EMAIL_KEY = 'app_remembered_email';
 
-function isStoredAuthUser(value: unknown): value is StoredAuthUser {
-  if (typeof value !== 'object' || value === null) {
-    return false;
-  }
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
 
-  const candidate = value as Record<string, unknown>;
-  if (typeof candidate.correo !== 'string' || candidate.correo.trim() === '') {
+function isStoredSessionContext(value: unknown): value is StoredSessionContext {
+  if (!isRecord(value)) {
     return false;
   }
 
   if (
-    candidate.id !== undefined &&
-    typeof candidate.id !== 'string' &&
-    typeof candidate.id !== 'number'
+    value.veterinariaId !== undefined &&
+    typeof value.veterinariaId !== 'number'
   ) {
     return false;
   }
 
-  if (candidate.nombre !== undefined && typeof candidate.nombre !== 'string') {
+  if (
+    value.veterinariaNombre !== undefined &&
+    typeof value.veterinariaNombre !== 'string'
+  ) {
     return false;
   }
 
-  if (candidate.rol !== undefined && typeof candidate.rol !== 'string') {
+  if (value.rol !== undefined && typeof value.rol !== 'string') {
+    return false;
+  }
+
+  return true;
+}
+
+function isStoredAuthUser(value: unknown): value is StoredAuthUser {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  if (typeof value.correo !== 'string' || value.correo.trim() === '') {
     return false;
   }
 
   if (
-    candidate.veterinariaId !== undefined &&
-    typeof candidate.veterinariaId !== 'number'
+    value.id !== undefined &&
+    typeof value.id !== 'string' &&
+    typeof value.id !== 'number'
+  ) {
+    return false;
+  }
+
+  if (value.nombre !== undefined && typeof value.nombre !== 'string') {
+    return false;
+  }
+
+  if (value.rol !== undefined && typeof value.rol !== 'string') {
+    return false;
+  }
+
+  if (
+    value.veterinariaId !== undefined &&
+    typeof value.veterinariaId !== 'number'
+  ) {
+    return false;
+  }
+
+  if (
+    value.veterinariaNombre !== undefined &&
+    typeof value.veterinariaNombre !== 'string'
   ) {
     return false;
   }
@@ -95,6 +139,32 @@ export const authStorage = {
       // Storage unavailable
     }
   },
+  getSessionContext: (): StoredSessionContext | null => {
+    try {
+      const raw = localStorage.getItem(SESSION_CONTEXT_KEY);
+      if (!raw) {
+        return null;
+      }
+      const parsed: unknown = JSON.parse(raw);
+      return isStoredSessionContext(parsed) ? parsed : null;
+    } catch {
+      return null;
+    }
+  },
+  setSessionContext: (session: StoredSessionContext): void => {
+    try {
+      localStorage.setItem(SESSION_CONTEXT_KEY, JSON.stringify(session));
+    } catch {
+      // Storage unavailable
+    }
+  },
+  clearSessionContext: (): void => {
+    try {
+      localStorage.removeItem(SESSION_CONTEXT_KEY);
+    } catch {
+      // Storage unavailable
+    }
+  },
   getRememberedEmail: (): string | null => {
     try {
       const email = localStorage.getItem(REMEMBERED_EMAIL_KEY);
@@ -120,5 +190,6 @@ export const authStorage = {
   clearSession: (): void => {
     authStorage.clearToken();
     authStorage.clearUser();
+    authStorage.clearSessionContext();
   },
 };

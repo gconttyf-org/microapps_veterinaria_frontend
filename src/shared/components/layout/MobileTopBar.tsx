@@ -2,19 +2,24 @@ import { Link } from 'react-router-dom';
 import { BrandLogo } from '@/shared/components/BrandLogo';
 
 export interface MobileTopBarProps {
+  clinicName?: string;
   onOpenMenu: () => void;
   onLogout: () => void;
 }
 
-export function MobileTopBar({ onOpenMenu, onLogout }: MobileTopBarProps) {
+export function MobileTopBar({
+  clinicName,
+  onOpenMenu,
+  onLogout,
+}: MobileTopBarProps) {
   return (
     <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between gap-gutter-md bg-light-surface-container-lowest border-b border-light-outline-variant/60 px-page-margin-mobile py-3">
-      <div className="flex items-center gap-gutter-sm">
+      <div className="flex items-center gap-gutter-sm min-w-0">
         <button
           type="button"
           onClick={onOpenMenu}
           aria-label="Abrir menú de navegación"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low cursor-pointer transition-colors duration-state-change"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low cursor-pointer transition-colors duration-state-change shrink-0"
         >
           <span
             className="material-symbols-outlined text-[22px]"
@@ -23,8 +28,8 @@ export function MobileTopBar({ onOpenMenu, onLogout }: MobileTopBarProps) {
             menu
           </span>
         </button>
-        <Link to="/" className="rounded-md">
-          <BrandLogo />
+        <Link to="/" className="rounded-md min-w-0">
+          <BrandLogo subtitle={clinicName} />
         </Link>
       </div>
 

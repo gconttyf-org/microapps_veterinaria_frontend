@@ -1,9 +1,11 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AppointmentsPage } from '@/features/appointments/components/AppointmentsPage';
 import { AuthProvider } from '@/features/auth/components/AuthProvider';
 import { LoginPage } from '@/features/auth/components/LoginPage';
 import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute';
 import { PublicOnlyRoute } from '@/features/auth/components/PublicOnlyRoute';
 import { DashboardHomePage } from '@/features/dashboard/components/DashboardHomePage';
+import { UsersPage } from '@/features/users/components/UsersPage';
 import { AppLayout } from '@/shared/components/AppLayout';
 import { ModulePlaceholderPage } from '@/shared/components/ModulePlaceholderPage';
 
@@ -49,16 +51,7 @@ export function App() {
                   />
                 }
               />
-              <Route
-                path="/citas"
-                element={
-                  <ModulePlaceholderPage
-                    title="Visualizar citas reservadas"
-                    description="Agenda diaria, reservas y seguimiento de consultas veterinarias."
-                    icon="calendar_month"
-                  />
-                }
-              />
+              <Route path="/citas" element={<AppointmentsPage />} />
               <Route
                 path="/campanas"
                 element={
@@ -79,6 +72,7 @@ export function App() {
                   />
                 }
               />
+              <Route path="/usuarios" element={<UsersPage />} />
             </Route>
           </Route>
 

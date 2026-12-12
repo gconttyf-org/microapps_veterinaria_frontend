@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { dashboardService } from '@/features/dashboard/api/dashboardService';
 import type { DashboardSummaryData } from '@/features/dashboard/types/dashboard.types';
+import { extractVeterinariaIdFromJwt } from '@/lib/jwt';
 import { getApiErrorMessage } from '@/shared/types/api.types';
 
 export interface UseDashboardSummaryResult {
@@ -28,8 +29,11 @@ interface FetchState {
 }
 
 export function useDashboardSummary(): UseDashboardSummaryResult {
-  const { user } = useAuth();
-  const veterinariaId = user?.veterinariaId;
+  const { token, user, session } = useAuth();
+  const veterinariaId =
+    session?.veterinariaId ??
+    extractVeterinariaIdFromJwt(token) ??
+    user?.veterinariaId;
   const [reloadTick, setReloadTick] = useState(0);
 
   const activeRequestKey =

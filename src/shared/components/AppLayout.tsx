@@ -5,9 +5,10 @@ import { AppSidebar } from '@/shared/components/layout/AppSidebar';
 import { MobileTopBar } from '@/shared/components/layout/MobileTopBar';
 
 export function AppLayout() {
-  const { user, logout } = useAuth();
+  const { user, session, logout } = useAuth();
   const navigate = useNavigate();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const clinicName = session?.veterinariaNombre ?? user?.veterinariaNombre;
 
   const handleLogout = useCallback(() => {
     logout();
@@ -32,12 +33,14 @@ export function AppLayout() {
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-light-surface text-light-on-surface">
       <MobileTopBar
+        clinicName={clinicName}
         onOpenMenu={() => setIsMobileMenuOpen(true)}
         onLogout={handleLogout}
       />
 
       <AppSidebar
         user={user}
+        clinicName={clinicName}
         onLogout={handleLogout}
         isMobileOpen={isMobileMenuOpen}
         onCloseMobile={() => setIsMobileMenuOpen(false)}

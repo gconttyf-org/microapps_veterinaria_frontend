@@ -7,13 +7,11 @@ import { getApiErrorMessage } from '@/shared/types/api.types';
 interface LoginFormErrors {
   correo?: string;
   clave?: string;
-  veterinariaId?: string;
 }
 
 export interface SubmitLoginInput {
   correo: string;
   clave: string;
-  veterinariaIdInput?: string;
   rememberSession?: boolean;
 }
 
@@ -50,12 +48,10 @@ export function useLogin(): UseLoginResult {
     async ({
       correo,
       clave,
-      veterinariaIdInput = '',
       rememberSession = false,
     }: SubmitLoginInput): Promise<boolean> => {
       const nextErrors: LoginFormErrors = {};
       const trimmedCorreo = correo.trim();
-      const trimmedVetId = veterinariaIdInput.trim();
 
       if (!trimmedCorreo) {
         nextErrors.correo = 'Ingresa tu correo electrónico.';
@@ -65,17 +61,6 @@ export function useLogin(): UseLoginResult {
 
       if (!clave) {
         nextErrors.clave = 'Ingresa tu contraseña.';
-      }
-
-      let parsedVeterinariaId: number | undefined;
-      if (trimmedVetId.length > 0) {
-        const numericValue = Number(trimmedVetId);
-        if (!Number.isInteger(numericValue) || numericValue <= 0) {
-          nextErrors.veterinariaId =
-            'El ID de veterinaria debe ser un número entero positivo.';
-        } else {
-          parsedVeterinariaId = numericValue;
-        }
       }
 
       setFieldErrors(nextErrors);
@@ -91,9 +76,6 @@ export function useLogin(): UseLoginResult {
         const credentials: LoginCredentials = {
           correo: trimmedCorreo,
           clave,
-          ...(parsedVeterinariaId !== undefined
-            ? { veterinariaId: parsedVeterinariaId }
-            : {}),
         };
         await login(credentials);
 
